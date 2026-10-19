@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"time"
 
 	"github.com/jbensmann/mouseless/config"
 	"github.com/jbensmann/mouseless/handlers"
@@ -17,6 +18,7 @@ type Executor struct {
 	virtualKeyboard     *virtual.Keyboard
 	virtualMouse        *virtual.Mouse
 	reloadConfigChannel chan<- struct{}
+	layerTimeoutChannel chan<- struct{}
 
 	currentLayer *config.Layer
 	// remember all keys that toggled a layer, and from which layer they came from
@@ -24,6 +26,10 @@ type Executor struct {
 	toggleLayerPrevious []*config.Layer
 	// remember all ExecPressReleaseBindings that have been executed
 	execPressReleaseBindings map[uint16]config.ExecPressReleaseBinding
+
+	keysHeld          map[uint16]bool
+	lastActivityTime  time.Time
+	layerTimeoutTimer *time.Timer
 }
 
 func NewExecutor(
@@ -31,14 +37,18 @@ func NewExecutor(
 	virtualKeyboard *virtual.Keyboard,
 	virtualMouse *virtual.Mouse,
 	reloadConfigChannel chan struct{},
+	layerTimeoutChannel chan struct{},
 ) *Executor {
 	b := Executor{
 		config:                   conf,
 		virtualKeyboard:          virtualKeyboard,
 		virtualMouse:             virtualMouse,
 		reloadConfigChannel:      reloadConfigChannel,
+		layerTimeoutChannel:      layerTimeoutChannel,
 		currentLayer:             conf.Layers[0],
 		execPressReleaseBindings: make(map[uint16]config.ExecPressReleaseBinding),
+		keysHeld:                 make(map[uint16]bool),
+		lastActivityTime:         time.Now(),
 	}
 	return &b
 }
@@ -50,12 +60,24 @@ func (b *Executor) SetLayerManager(_ handlers.LayerManager) {
 }
 
 func (b *Executor) HandleEvent(eventBinding handlers.EventBinding) {
-	// todo: check if reversing the order has side effects
-	if !eventBinding.Event.IsPress {
+	b.lastActivityTime = time.Now()
+	if eventBinding.Event.IsPress {
+		b.keysHeld[eventBinding.Event.Code] = true
+		if b.layerTimeoutTimer != nil {
+			b.layerTimeoutTimer.Stop()
+			b.layerTimeoutTimer = nil
+		}
+	} else {
+		delete(b.keysHeld, eventBinding.Event.Code)
 		b.KeyReleased(eventBinding.Event.Code)
 	}
+
 	if eventBinding.Binding != nil {
 		b.ExecuteBinding(eventBinding.Binding, eventBinding.Event.Code)
+	}
+
+	if !eventBinding.Event.IsPress && len(b.keysHeld) == 0 && b.currentLayer != b.BaseLayer() && b.currentLayer.Timeout > 0 {
+		b.resetLayerTimeout()
 	}
 }
 
@@ -161,12 +183,22 @@ func (b *Executor) KeyReleased(code uint16) {
 	}
 
 	// inform the keyboard and mouse about key releases
-	b.virtualKeyboard.OriginalKeyUp(code)
-	b.virtualMouse.OriginalKeyUp(code)
+	if b.virtualKeyboard != nil {
+		b.virtualKeyboard.OriginalKeyUp(code)
+	}
+	if b.virtualMouse != nil {
+		b.virtualMouse.OriginalKeyUp(code)
+	}
 }
 
 // goToLayer switches to the given layer and executes the appropriate exit and enter commands if set.
 func (b *Executor) goToLayer(layer *config.Layer) {
+	if b.currentLayer == layer {
+		if b.currentLayer != b.BaseLayer() && b.currentLayer.Timeout > 0 && len(b.keysHeld) == 0 {
+			b.resetLayerTimeout()
+		}
+		return
+	}
 	if b.currentLayer.ExitCommand != nil {
 		executeCommand(*b.currentLayer.ExitCommand)
 	}
@@ -174,6 +206,58 @@ func (b *Executor) goToLayer(layer *config.Layer) {
 	b.currentLayer = layer
 	if layer.EnterCommand != nil {
 		executeCommand(*layer.EnterCommand)
+	}
+
+	if b.layerTimeoutTimer != nil {
+		b.layerTimeoutTimer.Stop()
+		b.layerTimeoutTimer = nil
+	}
+	if b.currentLayer != b.BaseLayer() && b.currentLayer.Timeout > 0 {
+		if len(b.keysHeld) == 0 {
+			b.resetLayerTimeout()
+		}
+	}
+}
+
+func (b *Executor) resetLayerTimeout() {
+	if b.layerTimeoutTimer != nil {
+		b.layerTimeoutTimer.Stop()
+		b.layerTimeoutTimer = nil
+	}
+	if b.currentLayer != b.BaseLayer() && b.currentLayer.Timeout > 0 && b.layerTimeoutChannel != nil {
+		timeout := b.currentLayer.Timeout
+		b.layerTimeoutTimer = time.AfterFunc(timeout, func() {
+			select {
+			case b.layerTimeoutChannel <- struct{}{}:
+			default:
+			}
+		})
+	}
+}
+
+func (b *Executor) OnLayerTimeout() {
+	if b.currentLayer == b.BaseLayer() || b.currentLayer.Timeout <= 0 {
+		return
+	}
+	if len(b.keysHeld) > 0 {
+		return
+	}
+	if time.Since(b.lastActivityTime) < b.currentLayer.Timeout {
+		b.resetLayerTimeout()
+		return
+	}
+	log.Infof("Layer '%s' timed out after %v of inactivity, switching to '%s'", b.currentLayer.Name, b.currentLayer.Timeout, b.BaseLayer().Name)
+	if b.toggleLayerPrevious != nil {
+		b.toggleLayerKeys = nil
+		b.toggleLayerPrevious = nil
+	}
+	b.goToLayer(b.BaseLayer())
+}
+
+func (b *Executor) Close() {
+	if b.layerTimeoutTimer != nil {
+		b.layerTimeoutTimer.Stop()
+		b.layerTimeoutTimer = nil
 	}
 }
 

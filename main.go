@@ -41,6 +41,8 @@ var (
 	keyEventChannel     chan keyboard.Event
 	firstEventHandler   handlers.EventHandler
 	reloadConfigChannel chan struct{}
+	layerTimeoutChannel chan struct{}
+	executor            *actions.Executor
 )
 
 var opts struct {
@@ -100,6 +102,7 @@ func main() {
 func run(conf *config.Config) {
 	keyEventChannel = make(chan keyboard.Event, 1000)
 	reloadConfigChannel = make(chan struct{}, 1)
+	layerTimeoutChannel = make(chan struct{}, 1)
 
 	allDevices, err := evdev.ListInputDevices("/dev/input/event*")
 	if err != nil {
@@ -180,7 +183,10 @@ func run(conf *config.Config) {
 }
 
 func initHandlers(conf *config.Config) {
-	executor := actions.NewExecutor(conf, virtualKeyboard, virtualMouse, reloadConfigChannel)
+	if executor != nil {
+		executor.Close()
+	}
+	executor = actions.NewExecutor(conf, virtualKeyboard, virtualMouse, reloadConfigChannel, layerTimeoutChannel)
 
 	h := []handlers.EventHandler{
 		handlers.NewComboHandler(int64(conf.ComboTime)),
@@ -206,6 +212,8 @@ func mainLoop() {
 		select {
 		case <-reloadConfigChannel:
 			reloadConfig()
+		case <-layerTimeoutChannel:
+			executor.OnLayerTimeout()
 		case e := <-keyEventChannel:
 			firstEventHandler.HandleEvent(handlers.EventBinding{Event: e})
 		}

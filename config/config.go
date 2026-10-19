@@ -7,6 +7,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"time"
 
 	log "github.com/sirupsen/logrus"
 	"gopkg.in/yaml.v2"
@@ -54,6 +55,7 @@ type RawConfig struct {
 type RawLayer struct {
 	Name         string            `yaml:"name"`
 	PassThrough  *bool             `yaml:"passThrough"`
+	Timeout      interface{}       `yaml:"timeout"`
 	EnterCommand *string           `yaml:"enterCommand"`
 	ExitCommand  *string           `yaml:"exitCommand"`
 	Bindings     map[string]string `yaml:"bindings"`
@@ -81,6 +83,7 @@ type Config struct {
 type Layer struct {
 	Name            string
 	PassThrough     bool // default true
+	Timeout         time.Duration
 	EnterCommand    *string
 	ExitCommand     *string
 	Bindings        map[uint16]Binding
@@ -266,6 +269,31 @@ func parseLayer(rawLayer RawLayer) (*Layer, error) {
 		layer.PassThrough = true
 	} else {
 		layer.PassThrough = *rawLayer.PassThrough
+	}
+
+	if rawLayer.Timeout != nil {
+		switch v := rawLayer.Timeout.(type) {
+		case int:
+			layer.Timeout = time.Duration(v) * time.Millisecond
+		case int64:
+			layer.Timeout = time.Duration(v) * time.Millisecond
+		case float64:
+			layer.Timeout = time.Duration(v) * time.Millisecond
+		case string:
+			v = strings.TrimSpace(v)
+			if d, err := time.ParseDuration(v); err == nil {
+				layer.Timeout = d
+			} else if ms, err := strconv.ParseFloat(v, 64); err == nil {
+				layer.Timeout = time.Duration(ms) * time.Millisecond
+			} else {
+				return nil, fmt.Errorf("invalid timeout value '%v'", v)
+			}
+		default:
+			return nil, fmt.Errorf("invalid timeout type '%T'", v)
+		}
+		if layer.Timeout < 0 {
+			return nil, fmt.Errorf("timeout cannot be negative: %v", layer.Timeout)
+		}
 	}
 
 	if rawLayer.Bindings == nil {
