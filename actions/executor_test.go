@@ -154,3 +154,103 @@ func TestLayerTimeoutHeldKey(t *testing.T) {
 		t.Fatalf("expected layer to revert to initial, got %s", exec.CurrentLayer().Name)
 	}
 }
+
+func TestComboToggleLayerReleaseFirstKey(t *testing.T) {
+	conf := &config.Config{
+		Layers: []*config.Layer{
+			{Name: "initial"},
+			{Name: "mouse"},
+		},
+	}
+
+	reloadChan := make(chan struct{}, 1)
+	timeoutChan := make(chan struct{}, 1)
+
+	exec := NewExecutor(conf, nil, nil, reloadChan, timeoutChan)
+
+	// Simulate combo toggle layer with keys 32 (d) and 33 (f)
+	exec.HandleEvent(handlers.EventBinding{
+		Event: keyboard.Event{Code: 32, IsPress: true},
+		Binding: config.ToggleLayerBinding{
+			Layer: "mouse",
+			Keys:  []uint16{32, 33},
+		},
+	})
+	exec.HandleEvent(handlers.EventBinding{
+		Event:   keyboard.Event{Code: 33, IsPress: true},
+		Binding: config.NopBinding{},
+	})
+
+	if exec.CurrentLayer().Name != "mouse" {
+		t.Fatalf("expected layer to be mouse, got %s", exec.CurrentLayer().Name)
+	}
+
+	// Release first key (d)
+	exec.HandleEvent(handlers.EventBinding{
+		Event: keyboard.Event{Code: 32, IsPress: false},
+	})
+
+	// Should immediately return to initial layer
+	if exec.CurrentLayer().Name != "initial" {
+		t.Fatalf("expected layer to revert to initial after releasing first combo key, got %s", exec.CurrentLayer().Name)
+	}
+
+	// Release second key (f)
+	exec.HandleEvent(handlers.EventBinding{
+		Event: keyboard.Event{Code: 33, IsPress: false},
+	})
+
+	if exec.CurrentLayer().Name != "initial" {
+		t.Fatalf("expected layer to remain initial after releasing second key, got %s", exec.CurrentLayer().Name)
+	}
+}
+
+func TestComboToggleLayerReleaseSecondKey(t *testing.T) {
+	conf := &config.Config{
+		Layers: []*config.Layer{
+			{Name: "initial"},
+			{Name: "mouse"},
+		},
+	}
+
+	reloadChan := make(chan struct{}, 1)
+	timeoutChan := make(chan struct{}, 1)
+
+	exec := NewExecutor(conf, nil, nil, reloadChan, timeoutChan)
+
+	// Simulate combo toggle layer with keys 32 (d) and 33 (f)
+	exec.HandleEvent(handlers.EventBinding{
+		Event: keyboard.Event{Code: 32, IsPress: true},
+		Binding: config.ToggleLayerBinding{
+			Layer: "mouse",
+			Keys:  []uint16{32, 33},
+		},
+	})
+	exec.HandleEvent(handlers.EventBinding{
+		Event:   keyboard.Event{Code: 33, IsPress: true},
+		Binding: config.NopBinding{},
+	})
+
+	if exec.CurrentLayer().Name != "mouse" {
+		t.Fatalf("expected layer to be mouse, got %s", exec.CurrentLayer().Name)
+	}
+
+	// Release second key (f) first
+	exec.HandleEvent(handlers.EventBinding{
+		Event: keyboard.Event{Code: 33, IsPress: false},
+	})
+
+	// Should immediately return to initial layer
+	if exec.CurrentLayer().Name != "initial" {
+		t.Fatalf("expected layer to revert to initial after releasing second combo key, got %s", exec.CurrentLayer().Name)
+	}
+
+	// Release first key (d)
+	exec.HandleEvent(handlers.EventBinding{
+		Event: keyboard.Event{Code: 32, IsPress: false},
+	})
+
+	if exec.CurrentLayer().Name != "initial" {
+		t.Fatalf("expected layer to remain initial after releasing first key, got %s", exec.CurrentLayer().Name)
+	}
+}

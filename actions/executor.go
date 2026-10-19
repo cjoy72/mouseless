@@ -22,7 +22,7 @@ type Executor struct {
 
 	currentLayer *config.Layer
 	// remember all keys that toggled a layer, and from which layer they came from
-	toggleLayerKeys     []uint16
+	toggleLayerKeys     [][]uint16
 	toggleLayerPrevious []*config.Layer
 	// remember all ExecPressReleaseBindings that have been executed
 	execPressReleaseBindings map[uint16]config.ExecPressReleaseBinding
@@ -126,7 +126,11 @@ func (b *Executor) ExecuteBinding(binding config.Binding, causeCode uint16) {
 	case config.ToggleLayerBinding:
 		for _, layer := range b.config.Layers {
 			if layer.Name == t.Layer {
-				b.toggleLayerKeys = append(b.toggleLayerKeys, causeCode)
+				keys := t.Keys
+				if len(keys) == 0 {
+					keys = []uint16{causeCode}
+				}
+				b.toggleLayerKeys = append(b.toggleLayerKeys, keys)
 				b.toggleLayerPrevious = append(b.toggleLayerPrevious, b.currentLayer)
 				b.goToLayer(layer)
 				break
@@ -165,9 +169,16 @@ func (b *Executor) GetLayer(name string) (*config.Layer, bool) {
 }
 
 func (b *Executor) KeyReleased(code uint16) {
-	// go back to the previous layer when toggleLayerKey is released
-	for i, key := range b.toggleLayerKeys {
-		if key == code {
+	// go back to the previous layer when any toggleLayerKey is released
+	for i, keys := range b.toggleLayerKeys {
+		matched := false
+		for _, key := range keys {
+			if key == code {
+				matched = true
+				break
+			}
+		}
+		if matched {
 			b.goToLayer(b.toggleLayerPrevious[i])
 			// all layers that have been toggled after the current one are removed as well
 			b.toggleLayerKeys = b.toggleLayerKeys[:i]

@@ -107,7 +107,7 @@ func (c *ComboHandler) handleNextEvent() {
 	if c.state == ComboStateWait && event.Code != c.eventInQueue[0].Event.Code {
 		if event.IsPress {
 			if binding, ok := c.comboBindings[event.Code]; ok {
-				c.eventInQueue[0].Binding = binding
+				c.eventInQueue[0].Binding = attachComboKeys(binding, c.eventInQueue[0].Event.Code, event.Code)
 				// the second key is consumed now
 				eventBinding.Binding = config.NopBinding{}
 
@@ -177,4 +177,20 @@ func (c *ComboHandler) checkForComboBinding(eventBinding EventBinding) (map[uint
 
 func (c *ComboHandler) EventHandled(eventBinding EventBinding) {
 	c.next.HandleEvent(eventBinding)
+}
+
+func attachComboKeys(binding config.Binding, k1, k2 uint16) config.Binding {
+	switch b := binding.(type) {
+	case config.ToggleLayerBinding:
+		b.Keys = []uint16{k1, k2}
+		return b
+	case config.MultiBinding:
+		newBindings := make([]config.Binding, len(b.Bindings))
+		for i, sub := range b.Bindings {
+			newBindings[i] = attachComboKeys(sub, k1, k2)
+		}
+		return config.MultiBinding{Bindings: newBindings}
+	default:
+		return binding
+	}
 }

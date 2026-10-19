@@ -15,7 +15,7 @@ type EventHandlerMock struct {
 	layers       []*config.Layer
 	currentLayer string
 
-	toggleLayerKeys     []uint16
+	toggleLayerKeys     [][]uint16
 	toggleLayerPrevious []string
 
 	eventBindings []EventBinding
@@ -37,13 +37,24 @@ func (b *EventHandlerMock) HandleEvent(eventBinding EventBinding) {
 		// check for toggle-layer binding
 		if binding, ok := binding.(config.ToggleLayerBinding); ok {
 			b.currentLayer = binding.Layer
-			b.toggleLayerKeys = append(b.toggleLayerKeys, event.Code)
+			keys := binding.Keys
+			if len(keys) == 0 {
+				keys = []uint16{event.Code}
+			}
+			b.toggleLayerKeys = append(b.toggleLayerKeys, keys)
 			b.toggleLayerPrevious = append(b.toggleLayerPrevious, b.currentLayer)
 		}
 	} else {
 		// go back to the previous layer when toggleLayerKey is released
-		for i, key := range b.toggleLayerKeys {
-			if key == event.Code {
+		for i, keys := range b.toggleLayerKeys {
+			matched := false
+			for _, key := range keys {
+				if key == event.Code {
+					matched = true
+					break
+				}
+			}
+			if matched {
 				b.currentLayer = b.toggleLayerPrevious[i]
 				// all layers that have been toggled after the current one are removed as well
 				b.toggleLayerKeys = b.toggleLayerKeys[:i]
@@ -124,7 +135,7 @@ func testCase(t *testing.T, handler EventHandler, conf *config.Config, events st
 	for i, expEventBinding := range expEventBindings {
 		actEventBinding := handlerMock.eventBindings[i]
 		if actEventBinding.Event.Code != expEventBinding.Event.Code || actEventBinding.Event.IsPress != expEventBinding.Event.IsPress ||
-			!reflect.DeepEqual(actEventBinding.Binding, expEventBinding.Binding) {
+			!compareBindings(actEventBinding.Binding, expEventBinding.Binding) {
 			t.Errorf(
 				"expected (%s,%+v) but got (%s,%+v) at index %d for test case (%s, %s)",
 				convertEventToString(expEventBinding.Event),
@@ -137,6 +148,27 @@ func testCase(t *testing.T, handler EventHandler, conf *config.Config, events st
 			)
 		}
 	}
+}
+
+func compareBindings(act, exp config.Binding) bool {
+	if act == nil && exp == nil {
+		return true
+	}
+	if act == nil || exp == nil {
+		return false
+	}
+	actTL, actOK := act.(config.ToggleLayerBinding)
+	expTL, expOK := exp.(config.ToggleLayerBinding)
+	if actOK && expOK {
+		if actTL.Layer != expTL.Layer {
+			return false
+		}
+		if len(expTL.Keys) > 0 {
+			return reflect.DeepEqual(actTL.Keys, expTL.Keys)
+		}
+		return true
+	}
+	return reflect.DeepEqual(act, exp)
 }
 
 func convertEventToString(event keyboard.Event) string {

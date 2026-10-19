@@ -130,6 +130,7 @@ type NopBinding struct {
 type ToggleLayerBinding struct {
 	BaseBinding
 	Layer string
+	Keys  []uint16
 }
 type ReloadConfigBinding struct {
 	BaseBinding
