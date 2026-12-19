@@ -1,0 +1,170 @@
+{
+  ".github/workflows/lint.yml": {
+    "mtime": 1797688009.8067484,
+    "seen": 1797690091.6217675,
+    "ast_hash": "d24b75d3ff7fbc301cf047389594fbad",
+    "semantic_hash": "d24b75d3ff7fbc301cf047389594fbad"
+  },
+  ".github/workflows/release.yml": {
+    "mtime": 1797688009.8068862,
+    "seen": 1797690091.6217723,
+    "ast_hash": "3dd29c8a0ca6b25ce277752697657aeb",
+    "semantic_hash": "3dd29c8a0ca6b25ce277752697657aeb"
+  },
+  ".golangci.yml": {
+    "mtime": 1797688009.8068862,
+    "seen": 1797690091.6217747,
+    "ast_hash": "bcbe97abe7d6c57aa1e2914b5a471f84",
+    "semantic_hash": "bcbe97abe7d6c57aa1e2914b5a471f84"
+  },
+  ".goreleaser.yaml": {
+    "mtime": 1797688009.8068862,
+    "seen": 1797690091.6217759,
+    "ast_hash": "58d6e1a712fba7bac4c2033e5ec463c3",
+    "semantic_hash": "58d6e1a712fba7bac4c2033e5ec463c3"
+  },
+  "actions/executor.go": {
+    "mtime": 1797688009.8068862,
+    "seen": 1797690091.6217768,
+    "ast_hash": "2408612f3d6baa58d19f85d9ec85c6fb",
+    "semantic_hash": "2408612f3d6baa58d19f85d9ec85c6fb"
+  },
+  "actions/executor_test.go": {
+    "mtime": 1797688009.8074489,
+    "seen": 1797690091.6217778,
+    "ast_hash": "fbb55b5b276fdd651b895615906d5a44",
+    "semantic_hash": "fbb55b5b276fdd651b895615906d5a44"
+  },
+  "build.sh": {
+    "mtime": 1797688009.8074489,
+    "seen": 1797690091.6217787,
+    "ast_hash": "b261acae901ad45fb99768bba6dbdc37",
+    "semantic_hash": "b261acae901ad45fb99768bba6dbdc37"
+  },
+  "config/config.go": {
+    "mtime": 1797688009.8074489,
+    "seen": 1797690091.6217794,
+    "ast_hash": "c52e1730b1fbc0ea4da8f987a8171a68",
+    "semantic_hash": "c52e1730b1fbc0ea4da8f987a8171a68"
+  },
+  "config/config_test.go": {
+    "mtime": 1797688009.8076766,
+    "seen": 1797690091.6217804,
+    "ast_hash": "adf4c73911133e70094354bfc9d1bd0d",
+    "semantic_hash": "adf4c73911133e70094354bfc9d1bd0d"
+  },
+  "config/keydefs.go": {
+    "mtime": 1797688009.8076766,
+    "seen": 1797690091.6217813,
+    "ast_hash": "91c03bd6d45116922b55537639f9c02c",
+    "semantic_hash": "91c03bd6d45116922b55537639f9c02c"
+  },
+  "example_configs/config_full.yaml": {
+    "mtime": 1797688009.8078172,
+    "seen": 1797690091.621782,
+    "ast_hash": "69c790f6e0162a46c7db490036088c2c",
+    "semantic_hash": "69c790f6e0162a46c7db490036088c2c"
+  },
+  "example_configs/config_minimal.yaml": {
+    "mtime": 1797688009.8078172,
+    "seen": 1797690091.621783,
+    "ast_hash": "012dc803bac55bb9888e8bfcd5a5a4a4",
+    "semantic_hash": "012dc803bac55bb9888e8bfcd5a5a4a4"
+  },
+  "go.mod": {
+    "mtime": 1797688009.8078172,
+    "seen": 1797690091.6217837,
+    "ast_hash": "9d366472acc817928df00000fcfc55d3",
+    "semantic_hash": "9d366472acc817928df00000fcfc55d3"
+  },
+  "handlers/combo.go": {
+    "mtime": 1797688009.8078172,
+    "seen": 1797690091.6217847,
+    "ast_hash": "3826e4aa8565fb1ec69926ee5a1eb366",
+    "semantic_hash": "3826e4aa8565fb1ec69926ee5a1eb366"
+  },
+  "handlers/combo_test.go": {
+    "mtime": 1797688009.8080366,
+    "seen": 1797690091.6217856,
+    "ast_hash": "fad7cc1216fa7218301ec76d2acba5b6",
+    "semantic_hash": "fad7cc1216fa7218301ec76d2acba5b6"
+  },
+  "handlers/default.go": {
+    "mtime": 1797688009.8080366,
+    "seen": 1797690091.6217864,
+    "ast_hash": "edc493cd03e5e0b5e29df0cbb6d288c5",
+    "semantic_hash": "edc493cd03e5e0b5e29df0cbb6d288c5"
+  },
+  "handlers/handler.go": {
+    "mtime": 1797688009.8080366,
+    "seen": 1797690091.621787,
+    "ast_hash": "cedba298cc8b7cb22654ad44ee39deb3",
+    "semantic_hash": "cedba298cc8b7cb22654ad44ee39deb3"
+  },
+  "handlers/helpers_test.go": {
+    "mtime": 1797688009.8080366,
+    "seen": 1797690091.6217878,
+    "ast_hash": "06a203a5e429e8d289db52a263f6157f",
+    "semantic_hash": "06a203a5e429e8d289db52a263f6157f"
+  },
+  "handlers/modlayer.go": {
+    "mtime": 1797688009.8080366,
+    "seen": 1797690091.621789,
+    "ast_hash": "e6be47ea627b73765f6ffdf41450bfa3",
+    "semantic_hash": "e6be47ea627b73765f6ffdf41450bfa3"
+  },
+  "handlers/taphold.go": {
+    "mtime": 1797688009.8080366,
+    "seen": 1797690091.6217897,
+    "ast_hash": "c534850bf0f70ec289308af569789562",
+    "semantic_hash": "c534850bf0f70ec289308af569789562"
+  },
+  "handlers/taphold_test.go": {
+    "mtime": 1797688009.8080366,
+    "seen": 1797690091.6217904,
+    "ast_hash": "a5cea619e6e66eef7390808beb75ba49",
+    "semantic_hash": "a5cea619e6e66eef7390808beb75ba49"
+  },
+  "install.sh": {
+    "mtime": 1797688009.8080366,
+    "seen": 1797690091.6217916,
+    "ast_hash": "e290c006f9ab55b434a0e3c00fbcbd07",
+    "semantic_hash": "e290c006f9ab55b434a0e3c00fbcbd07"
+  },
+  "keyboard/keyboard.go": {
+    "mtime": 1797688009.8080366,
+    "seen": 1797690091.6217926,
+    "ast_hash": "94b81e00e61c9b74a38548102f911edd",
+    "semantic_hash": "94b81e00e61c9b74a38548102f911edd"
+  },
+  "keyboard/pointer.go": {
+    "mtime": 1797688009.808464,
+    "seen": 1797690091.6217933,
+    "ast_hash": "666de94fce7d5bad977d796c6667d764",
+    "semantic_hash": "666de94fce7d5bad977d796c6667d764"
+  },
+  "keyboard/pointer_test.go": {
+    "mtime": 1797688009.808464,
+    "seen": 1797690091.621794,
+    "ast_hash": "e5e196694e83ca3fb1742321e7508573",
+    "semantic_hash": "e5e196694e83ca3fb1742321e7508573"
+  },
+  "main.go": {
+    "mtime": 1797688009.808464,
+    "seen": 1797690091.6217947,
+    "ast_hash": "a87cf39f6a5079d9111bf247884ce3b3",
+    "semantic_hash": "a87cf39f6a5079d9111bf247884ce3b3"
+  },
+  "virtual/virtual_keyboard.go": {
+    "mtime": 1797688009.808464,
+    "seen": 1797690091.6217957,
+    "ast_hash": "8d44ee46e66c4c92c5a1c178ab8f1e41",
+    "semantic_hash": "8d44ee46e66c4c92c5a1c178ab8f1e41"
+  },
+  "virtual/virtual_mouse.go": {
+    "mtime": 1797688009.8086777,
+    "seen": 1797690091.6217966,
+    "ast_hash": "85d0f8f9e52444327d23e30c17c865d5",
+    "semantic_hash": "85d0f8f9e52444327d23e30c17c865d5"
+  }
+}
